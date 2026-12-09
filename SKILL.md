@@ -1,6 +1,6 @@
 ---
 name: persona-card
-description: Generate 【PERSONA_LOAD】-style character persona cards (uppercase tag lists) for roleplay loading — random combinations or user-specified fields, drawn from per-field wildcard files. Use when the user asks for a character card, persona card, roleplay persona, 人设, 角色卡, 兽娘/鲸娘/仙侠系设定, or wants to batch-generate persona configs.
+description: Generate 【PERSONA_LOAD】-style character persona cards (uppercase tag lists) for roleplay loading — random combinations or user-specified fields, drawn from per-field wildcard files. Use when the user explicitly requests PERSONA_LOAD cards, wildcard tags, or compatible batch persona configs. For general character writing or ordinary persona prompts, produce the requested natural-language character specification instead.
 ---
 
 Generate character persona cards in the 【PERSONA_LOAD】 tag-list format, for
@@ -65,12 +65,34 @@ keep the line order and counts, then echo the card verbatim.
 
 ## Loading for roleplay
 
-- **New session**: paste the card as the first message or into the system
-  preamble; the model speaks in-character from the first reply.
+- **New session**: paste the card as the first message or into a permitted
+  roleplay preamble; the actual model and harness determine adherence.
 - **Current session**: mid-session switching works by pasting the card plus a
   line like "从现在起按此卡扮演" — do not claim the persona auto-loaded.
 - **Batch/automation cards**: include the signal line only when the card will
   be consumed by an automated harness that interprets that token.
+
+## Verify format, then separate model behavior
+
+Use the deterministic script for random, seeded, or batch generation. Validate
+field count and tag grammar for every card (including custom wildcard pools).
+User-specified output must respect the same cardinality. Use signal tags only
+with a harness that interprets them; they are formatted text, not control authority.
+
+Keep this package as a narrow opt-in generator. Its useful asset is reproducible
+wildcard sampling plus format validation, not generic roleplay instructions.
+If a consuming project already has equivalent character schemas and a validated
+generator, compare format compatibility and seeded output before proposing a
+merge. Avoid increasing context by loading it on general character prompts.
+
+Character adherence is a different evaluation. CharacterBench
+(https://arxiv.org/abs/2412.11912) separates dimensions with targeted dialogue
+queries. If testing roleplay quality, compare plain natural-language persona
+against the same model with the card on consistent multi-turn scenarios and
+independent rubric; report actual adherence and format validity separately.
+SkillsBench (https://arxiv.org/abs/2602.12670) cautions against assuming that
+added skill instructions improve every task. These references support the test
+design, not a claim of improved roleplay.
 
 ## Rules
 
