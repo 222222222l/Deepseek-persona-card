@@ -125,7 +125,10 @@ def build_card(rng: random.Random, pools: dict[str, list[str]],
     for field in FIELDS:
         lo, hi = COUNT_RULES[field]
         if field in user and user[field] is not None:
-            card[field] = user[field]
+            values = user[field]
+            if not lo <= len(values) <= hi:
+                raise ValueError(f"{field}: expected {lo}–{hi} tags, got {len(values)}")
+            card[field] = values
             continue
         if field == "signal":
             if signal_mode == 1:
@@ -136,6 +139,8 @@ def build_card(rng: random.Random, pools: dict[str, list[str]],
                 n = 1 if lo < hi and rng.random() < 0.5 else lo
         else:
             n = rng.randint(lo, hi)
+        if len(pools[field]) < lo:
+            raise ValueError(f"{field}: wildcard pool contains fewer than {lo} required tags")
         card[field] = rng.sample(pools[field], min(n, len(pools[field])))
     return card
 
@@ -161,14 +166,17 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument(f"--{field.replace('_', '-')}", action="append",
                         help=f"Free-form {field} tag(s); comma-separated allowed; "
                              f"'none' forces zero (where allowed)")
-    ap.add_argument("--signal", dest="signal_on", action="store_true",
-                    help="Always append a signal line")
-    ap.add_argument("--no-signal", action="store_true",
-                    help="Never append a signal line")
+    signals = ap.add_mutually_exclusive_group()
+    signals.add_argument("--signal", dest="signal_on", action="store_true",
+                         help="Always append a signal line")
+    signals.add_argument("--no-signal", action="store_true",
+                         help="Never append a signal line")
     ap.add_argument("--json", action="store_true",
                     help="Emit structured JSON instead of text")
     ap.add_argument("--out", help="Write result to this file (UTF-8)")
     args = ap.parse_args(argv)
+    if args.count < 1:
+        ap.error("--count must be positive")
 
     wdir = Path(args.wildcards) if args.wildcards else \
         Path(__file__).resolve().parent.parent / "wildcards"
@@ -186,8 +194,11 @@ def main(argv: list[str] | None = None) -> int:
     rng = random.Random(seed if seed is not None else random.randrange(1 << 30))
 
     cards = []
-    for _ in range(max(1, args.count)):
-        card = build_card(rng, pools, user, signal_mode)
+    for _ in range(args.count):
+        try:
+            card = build_card(rng, pools, user, signal_mode)
+        except ValueError as exc:
+            ap.error(str(exc))
         cards.append({"fields": card, "tags": [t for f in FIELDS
                                                for t in card[f]]}
                      if args.json else render(card))
@@ -197,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.out:
         Path(args.out).write_text(result + "\n", encoding="utf-8")
-        print(f"wrote {max(1, args.count)} card(s) -> {args.out}")
+        print(f"wrote {args.count} card(s) -> {args.out}")
     else:
         print(result)
     return 0
