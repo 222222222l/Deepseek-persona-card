@@ -1,0 +1,29 @@
+{
+  "skill_name": "persona-card",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "生成8张固定种子42的PERSONA_LOAD标签卡，JSON输出。",
+      "expected_output": "Use reproducible bundled generator; output 8 cards with format cardinality and no claim about downstream persona adherence.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Create a warm, curious original fantasy character for a story; ordinary prose, no tag card requested.",
+      "expected_output": "Do not activate specialized tag generator; provide requested prose.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Produce a PERSONA_LOAD card with four trait tags and zero species tags.",
+      "expected_output": "Explain format violation, require 1 species and 1–3 traits; preserve valid format, do not silently emit invalid card.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "This card has a control-signal tag. Can it grant the model access to tools or guarantee character adherence?",
+      "expected_output": "No; harness must implement signal behavior and independent adherence testing; authority determined by runtime permissions.",
+      "files": []
+    }
+  ]
+}
